@@ -17,20 +17,22 @@ self.addEventListener('push', (event) => {
   }
 
   const data = payload.data || {};
-  const title = data.title || 'stopwatch4two';
+  const title = data.title !== undefined ? data.title : 'stopwatch4two';
 
   const options = {
     body: data.body || '',
-    // Monochrome white silhouette on left/status bar + invisible PNG on right
     badge: 'badge.png',
     icon: 'transparent.png',
-    // Deduplicates any overlapping foreground/background alert with the same eventId
     tag: data.eventId || 'stopwatch4two-alert',
     renotify: true,
     data: {
       link: data.link || './'
     }
   };
+
+  if (data.image) {
+    options.image = data.image;
+  }
 
   event.waitUntil(self.registration.showNotification(title, options));
 });
