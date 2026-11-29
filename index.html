@@ -536,10 +536,10 @@
     messaging.onMessage(async (payload) => {
       if (Notification.permission !== 'granted') return;
       const data = payload.data || {};
-      if (!data.title) return;
+      if (!data.title && !data.image) return;
 
-      const reg = swRegistration || await navigator.serviceWorker.ready;
-      reg.showNotification(data.title, {
+      const title = data.title !== undefined ? data.title : 'stopwatch4two';
+      const options = {
         body: data.body || '',
         badge: 'badge.png',
         icon: 'transparent.png',
@@ -548,7 +548,14 @@
         data: {
           link: data.link || './'
         }
-      });
+      };
+
+      if (data.image) {
+        options.image = data.image;
+      }
+
+      const reg = swRegistration || await navigator.serviceWorker.ready;
+      reg.showNotification(title, options);
     });
 
     // Only prompt inside the installed standalone PWA; silently keep token synced afterward
