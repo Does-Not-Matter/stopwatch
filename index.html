@@ -536,11 +536,13 @@
     messaging.onMessage(async (payload) => {
       if (Notification.permission !== 'granted') return;
       const data = payload.data || {};
-      if (!data.title && !data.image) return;
+      const notif = payload.notification || {};
+      const title = data.title || notif.title;
+      if (!title) return;
 
-      const title = data.title !== undefined ? data.title : 'stopwatch4two';
+      const reg = swRegistration || await navigator.serviceWorker.ready;
       const options = {
-        body: data.body || '',
+        body: data.body ?? notif.body ?? '',
         badge: 'badge.png',
         icon: 'transparent.png',
         tag: data.eventId || 'stopwatch4two-alert',
@@ -550,11 +552,11 @@
         }
       };
 
-      if (data.image) {
-        options.image = data.image;
+      const imageUrl = data.image || notif.image;
+      if (imageUrl) {
+        options.image = imageUrl;
       }
 
-      const reg = swRegistration || await navigator.serviceWorker.ready;
       reg.showNotification(title, options);
     });
 
