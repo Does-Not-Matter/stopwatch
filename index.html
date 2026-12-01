@@ -313,236 +313,87 @@
       border-radius: 9px;
     }
 
-    /* 3-Day Moving Average Line Graph Card */
-    .chart-card {
+    /* Saved History Logs */
+    .history-card {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .section-header {
+    .history-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
     }
 
-    .section-title {
+    .history-title {
       font-size: 15px;
       font-weight: 700;
       color: var(--text-primary);
     }
 
-    .section-subtitle {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .chart-legend {
+    .history-totals {
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-secondary);
-    }
-
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-    }
-
-    .chart-wrapper {
-      position: relative;
-      width: 100%;
-      height: 220px;
-      background: var(--subcard-bg);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-      overflow: hidden;
-      touch-action: pan-y;
-    }
-
-    canvas#maChart {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .chart-tooltip {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      background: rgba(20, 21, 24, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 9px;
-      padding: 7px 10px;
-      font-size: 11px;
-      line-height: 1.45;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-      z-index: 5;
-      backdrop-filter: blur(6px);
-    }
-
-    .chart-tooltip.visible {
-      opacity: 1;
-    }
-
-    /* Date-Categorized Saved Logs Section */
-    .logs-section {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .logs-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .logs-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .user-log-card {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .user-log-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .user-log-name {
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .user-log-total {
-      font-size: 12px;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    .date-groups-list {
-      display: flex;
-      flex-direction: column;
       gap: 10px;
-      max-height: 440px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 380px;
       overflow-y: auto;
-      padding-right: 2px;
     }
 
-    .date-group {
-      background: var(--subcard-bg);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .date-group-header {
+    .history-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 10px;
+      background: var(--subcard-bg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
     }
 
-    .date-group-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-primary);
+    .history-item-left {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      gap: 3px;
     }
 
-    .session-count-badge {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.06);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .date-group-sum {
-      font-size: 12.5px;
+    .history-user {
       font-weight: 700;
-      font-variant-numeric: tabular-nums;
+      font-size: 13px;
     }
 
-    .user-log-card[data-user="abhi"] .date-group-sum {
+    .history-user.abhi {
       color: var(--abhi-color);
     }
 
-    .user-log-card[data-user="pratishtha"] .date-group-sum {
+    .history-user.pratishtha {
       color: var(--pratishtha-color);
     }
 
-    .date-entries {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .log-entry-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-    }
-
-    .log-entry-row:last-child {
-      border-bottom: none;
-    }
-
-    .log-time-label {
+    .history-time {
+      font-size: 11.5px;
       color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 7px;
       font-variant-numeric: tabular-nums;
     }
 
-    .time-bullet {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--text-muted);
-    }
-
-    .log-entry-right {
+    .history-item-right {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .log-duration-val {
-      font-weight: 600;
+    .history-duration {
+      font-weight: 700;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
@@ -551,11 +402,11 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1;
       cursor: pointer;
-      padding: 2px 4px;
-      border-radius: 4px;
+      padding: 2px 5px;
+      border-radius: 5px;
     }
 
     .delete-log-btn:hover {
@@ -567,7 +418,7 @@
       text-align: center;
       color: var(--text-muted);
       font-size: 12.5px;
-      padding: 22px 10px;
+      padding: 20px 10px;
     }
   </style>
 </head>
@@ -631,67 +482,18 @@
       </div>
     </div>
 
-    <!-- 3-Day Moving Average Line Graph (Previous 30 Days) -->
-    <div class="card chart-card">
-      <div class="section-header">
-        <div>
-          <div class="section-title">3-Day Moving Average (Last 30 Days)</div>
-          <div class="section-subtitle">Rolling 3-day average of daily saved hours</div>
-        </div>
-        <div class="chart-legend">
-          <div class="legend-item">
-            <span class="legend-swatch" style="background: var(--abhi-color);"></span>
-            <span>Abhi</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-swatch" style="background: var(--pratishtha-color);"></span>
-            <span>Pratishtha</span>
-          </div>
+    <!-- Saved Logs -->
+    <div class="card history-card">
+      <div class="history-header">
+        <span class="history-title">Saved Logs</span>
+        <div class="history-totals">
+          <span id="total-abhi" style="color: var(--abhi-color);">Abhi: 0h 0m</span>
+          <span>·</span>
+          <span id="total-pratishtha" style="color: var(--pratishtha-color);">Pratishtha: 0h 0m</span>
         </div>
       </div>
-      <div class="chart-wrapper" id="chartWrapper">
-        <canvas id="maChart"></canvas>
-        <div class="chart-tooltip" id="chartTooltip"></div>
-      </div>
-    </div>
-
-    <!-- Date-Categorized Saved History Logs -->
-    <div class="logs-section">
-      <div class="section-header">
-        <div>
-          <div class="section-title">Saved Logs</div>
-          <div class="section-subtitle">Categorized by date with individual session timestamps</div>
-        </div>
-      </div>
-
-      <div class="logs-grid">
-        <!-- Abhi Date-Categorized Logs -->
-        <div class="card user-log-card" data-user="abhi">
-          <div class="user-log-header">
-            <div class="user-log-name">
-              <span style="width:8px;height:8px;border-radius:50%;background:var(--abhi-color);display:inline-block;"></span>
-              <span>Abhi</span>
-            </div>
-            <span class="user-log-total" id="alltime-abhi">30d Total: 0h 0m</span>
-          </div>
-          <div class="date-groups-list" id="logs-list-abhi">
-            <div class="empty-state">No saved logs yet</div>
-          </div>
-        </div>
-
-        <!-- Pratishtha Date-Categorized Logs -->
-        <div class="card user-log-card" data-user="pratishtha">
-          <div class="user-log-header">
-            <div class="user-log-name">
-              <span style="width:8px;height:8px;border-radius:50%;background:var(--pratishtha-color);display:inline-block;"></span>
-              <span>Pratishtha</span>
-            </div>
-            <span class="user-log-total" id="alltime-pratishtha">30d Total: 0h 0m</span>
-          </div>
-          <div class="date-groups-list" id="logs-list-pratishtha">
-            <div class="empty-state">No saved logs yet</div>
-          </div>
-        </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-state">No saved logs yet</div>
       </div>
     </div>
   </div>
@@ -721,8 +523,8 @@
     const messaging = firebase.messaging.isSupported() ? firebase.messaging() : null;
 
     const USERS = {
-      abhi: { key: "abhi", name: "Abhi", color: "#ffdf59" },
-      pratishtha: { key: "pratishtha", name: "Pratishtha", color: "#58a6ff" }
+      abhi: { key: "abhi", name: "Abhi" },
+      pratishtha: { key: "pratishtha", name: "Pratishtha" }
     };
 
     let currentUser = localStorage.getItem("sw4two_user") || "abhi";
@@ -743,26 +545,16 @@
       }
     };
 
-    // Tracks whether overtake alert already fired during the current continuous run
     const overtakeSentThisRun = { abhi: false, pratishtha: false };
 
-    // Cached 30-day chart points for interactive hover/touch tooltip
-    let chartSeriesCache = [];
-    let activeHoverIndex = null;
-
     // =========================================================================
-    // 3. DATE & FORMATTING HELPERS (Local Timezone Accurate)
+    // 3. FORMATTING HELPERS
     // =========================================================================
     function getLocalDateKey(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
-    }
-
-    function parseLocalDateKey(dateKey) {
-      const [y, m, d] = dateKey.split("-").map(Number);
-      return new Date(y, (m || 1) - 1, d || 1);
     }
 
     function normalizeDateKey(rawDate, timestamp) {
@@ -772,49 +564,7 @@
       if (typeof timestamp === "number" && timestamp > 0) {
         return getLocalDateKey(new Date(timestamp));
       }
-      if (typeof rawDate === "string" && rawDate.trim()) {
-        const parsed = new Date(rawDate);
-        if (!Number.isNaN(parsed.getTime())) {
-          return getLocalDateKey(parsed);
-        }
-      }
       return getLocalDateKey(new Date());
-    }
-
-    function formatFriendlyDate(dateKey) {
-      const todayKey = getLocalDateKey(new Date());
-      const yesterdayDate = new Date();
-      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-      const yesterdayKey = getLocalDateKey(yesterdayDate);
-
-      const dateObj = parseLocalDateKey(dateKey);
-      const shortDate = dateObj.toLocaleDateString([], {
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-      });
-
-      if (dateKey === todayKey) return `Today · ${shortDate}`;
-      if (dateKey === yesterdayKey) return `Yesterday · ${shortDate}`;
-      return dateObj.toLocaleDateString([], {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-      });
-    }
-
-    function formatShortAxisDate(dateKey) {
-      const dateObj = parseLocalDateKey(dateKey);
-      return dateObj.toLocaleDateString([], { month: "short", day: "numeric" });
-    }
-
-    function formatClockTime(timestamp) {
-      if (!timestamp) return "--:--";
-      return new Date(timestamp).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
     }
 
     function formatHMS(ms) {
@@ -841,6 +591,18 @@
       if (h > 0) return `${h}h ${m}m ${s}s`;
       if (m > 0) return `${m}m ${s}s`;
       return `${s}s`;
+    }
+
+    function formatTimestamp(ts, dateStr) {
+      if (ts > 0) {
+        return new Date(ts).toLocaleString([], {
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+      return dateStr || "";
     }
 
     function escapeHtml(str) {
@@ -964,10 +726,9 @@
     }
 
     // =========================================================================
-    // 5. FIREBASE REALTIME LISTENERS (timers, notes, history)
+    // 5. FIREBASE REALTIME LISTENERS
     // =========================================================================
     ["abhi", "pratishtha"].forEach((userKey) => {
-      // Timer state sync
       db.ref(`timers/${userKey}`).on("value", (snap) => {
         const val = snap.val() || {};
         state.timers[userKey] = {
@@ -981,7 +742,6 @@
         renderTimers();
       });
 
-      // 25-char note sync
       db.ref(`notes/${userKey}`).on("value", (snap) => {
         const text = snap.val() || "";
         state.notes[userKey] = text;
@@ -995,10 +755,9 @@
         }
       });
 
-      // Saved history sync
       db.ref(`history/${userKey}`).on("value", (snap) => {
         const rawObj = snap.val() || {};
-        const parsedEntries = [];
+        const entries = [];
 
         Object.entries(rawObj).forEach(([id, entry]) => {
           if (!entry || typeof entry !== "object") return;
@@ -1006,20 +765,19 @@
           const timestamp = Number(entry.timestamp ?? entry.loggedAt ?? entry.time ?? entry.createdAt ?? 0);
           if (durationMs <= 0) return;
 
-          const dateKey = normalizeDateKey(entry.date, timestamp);
-
-          parsedEntries.push({
+          entries.push({
             id,
+            userKey,
+            userName: USERS[userKey].name,
             duration: durationMs,
             timestamp,
-            dateKey
+            dateKey: normalizeDateKey(entry.date, timestamp)
           });
         });
 
-        state.history[userKey] = parsedEntries;
-        renderUserDateGroupedLogs(userKey);
+        state.history[userKey] = entries;
+        renderHistoryList();
         renderTimers();
-        updateAndDrawMovingAverageChart();
       });
     });
 
@@ -1065,12 +823,10 @@
       const elapsed = getLiveElapsed(userKey, now);
       if (elapsed < 1000) return;
 
-      const dateKey = getLocalDateKey(new Date(now));
-
       await db.ref(`history/${userKey}`).push({
         duration: elapsed,
         timestamp: now,
-        date: dateKey
+        date: getLocalDateKey(new Date(now))
       });
 
       await db.ref(`timers/${userKey}`).set({
@@ -1138,7 +894,6 @@
           toggleBtn.className = "btn btn-start";
         }
 
-        // Sum saved history for today + live running timer
         const savedTodayMs = state.history[userKey]
           .filter((l) => l.dateKey === todayKey)
           .reduce((acc, l) => acc + l.duration, 0);
@@ -1147,11 +902,9 @@
           `Today: ${formatCompactDuration(savedTodayMs + liveMs)}`;
       });
 
-      // Toggle faint bright-gold glow when both timers are running simultaneously
       const bothRunning = state.timers.abhi.running && state.timers.pratishtha.running;
       document.getElementById("appContainer").classList.toggle("both-running", bothRunning);
 
-      // Check overtake condition for active user
       checkOvertake(now);
     }
 
@@ -1176,344 +929,51 @@
     setInterval(renderTimers, 250);
 
     // =========================================================================
-    // 7. DATE-CATEGORIZED SAVED LOGS RENDERER
+    // 7. SAVED LOGS RENDERER
     // =========================================================================
-    function renderUserDateGroupedLogs(userKey) {
-      const container = document.getElementById(`logs-list-${userKey}`);
-      const logs = state.history[userKey];
+    function renderHistoryList() {
+      const listEl = document.getElementById("historyList");
 
-      // Calculate previous 30 days total for the header pill
-      const cutoffDate = new Date();
-      cutoffDate.setHours(0, 0, 0, 0);
-      cutoffDate.setDate(cutoffDate.getDate() - 29);
-      const cutoffKey = getLocalDateKey(cutoffDate);
+      const abhiTotalMs = state.history.abhi.reduce((sum, item) => sum + item.duration, 0);
+      const pratishthaTotalMs = state.history.pratishtha.reduce((sum, item) => sum + item.duration, 0);
 
-      const last30Ms = logs
-        .filter((l) => l.dateKey >= cutoffKey)
-        .reduce((sum, l) => sum + l.duration, 0);
+      document.getElementById("total-abhi").textContent = `Abhi: ${formatCompactDuration(abhiTotalMs)}`;
+      document.getElementById("total-pratishtha").textContent = `Pratishtha: ${formatCompactDuration(pratishthaTotalMs)}`;
 
-      document.getElementById(`alltime-${userKey}`).textContent =
-        `30d Total: ${formatCompactDuration(last30Ms)}`;
+      const combined = [...state.history.abhi, ...state.history.pratishtha].sort(
+        (a, b) => b.timestamp - a.timestamp
+      );
 
-      if (logs.length === 0) {
-        container.innerHTML = `<div class="empty-state">No saved logs yet</div>`;
+      if (combined.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No saved logs yet</div>`;
         return;
       }
 
-      // 1. Group entries by local calendar dateKey (YYYY-MM-DD)
-      const groupsByDate = new Map();
-      for (const entry of logs) {
-        if (!groupsByDate.has(entry.dateKey)) {
-          groupsByDate.set(entry.dateKey, []);
-        }
-        groupsByDate.get(entry.dateKey).push(entry);
-      }
-
-      // 2. Sort date categories newest-first
-      const sortedDateKeys = Array.from(groupsByDate.keys()).sort((a, b) => b.localeCompare(a));
-
-      // 3. Render each date category with its daily sum and nested session timestamps
-      const html = sortedDateKeys
-        .map((dateKey) => {
-          const dayEntries = groupsByDate
-            .get(dateKey)
-            .slice()
-            .sort((a, b) => b.timestamp - a.timestamp);
-
-          const dayTotalMs = dayEntries.reduce((sum, item) => sum + item.duration, 0);
-          const countLabel = dayEntries.length === 1 ? "1 log" : `${dayEntries.length} logs`;
-
-          const rowsHtml = dayEntries
-            .map((item) => {
-              const loggedAtStr = formatClockTime(item.timestamp);
-              const durStr = formatDetailedDuration(item.duration);
-              return `
-                <div class="log-entry-row">
-                  <div class="log-time-label">
-                    <span class="time-bullet"></span>
-                    <span>Logged at ${escapeHtml(loggedAtStr)}</span>
-                  </div>
-                  <div class="log-entry-right">
-                    <span class="log-duration-val">${escapeHtml(durStr)}</span>
-                    <button class="delete-log-btn" title="Delete entry" onclick="deleteLogEntry('${userKey}', '${escapeHtml(item.id)}')">&times;</button>
-                  </div>
-                </div>
-              `;
-            })
-            .join("");
-
+      listEl.innerHTML = combined
+        .map((item) => {
+          const timeLabel = formatTimestamp(item.timestamp, item.dateKey);
+          const durLabel = formatDetailedDuration(item.duration);
           return `
-            <div class="date-group">
-              <div class="date-group-header">
-                <div class="date-group-title">
-                  <span>${escapeHtml(formatFriendlyDate(dateKey))}</span>
-                  <span class="session-count-badge">${countLabel}</span>
-                </div>
-                <span class="date-group-sum">${escapeHtml(formatCompactDuration(dayTotalMs))}</span>
+            <div class="history-item">
+              <div class="history-item-left">
+                <span class="history-user ${item.userKey}">${escapeHtml(item.userName)}</span>
+                <span class="history-time">${escapeHtml(timeLabel)}</span>
               </div>
-              <div class="date-entries">
-                ${rowsHtml}
+              <div class="history-item-right">
+                <span class="history-duration">${escapeHtml(durLabel)}</span>
+                <button class="delete-log-btn" title="Delete entry" onclick="deleteLogEntry('${item.userKey}', '${escapeHtml(item.id)}')">&times;</button>
               </div>
             </div>
           `;
         })
         .join("");
-
-      container.innerHTML = html;
     }
 
     // =========================================================================
-    // 8. 3-DAY MOVING AVERAGE LINE GRAPH (PREVIOUS 30 DAYS ONLY)
-    // =========================================================================
-    function compute30DayMovingAverageSeries() {
-      // Build 32 local calendar days (30 display days + 2 prior days so day 1 has a full 3-day window)
-      const totalDays = 32;
-      const dateKeys = [];
-      const baseDate = new Date();
-      baseDate.setHours(12, 0, 0, 0);
-
-      for (let offset = totalDays - 1; offset >= 0; offset--) {
-        const d = new Date(baseDate);
-        d.setDate(baseDate.getDate() - offset);
-        dateKeys.push(getLocalDateKey(d));
-      }
-
-      const dailyHours = {
-        abhi: Object.fromEntries(dateKeys.map((k) => [k, 0])),
-        pratishtha: Object.fromEntries(dateKeys.map((k) => [k, 0]))
-      };
-
-      ["abhi", "pratishtha"].forEach((userKey) => {
-        for (const entry of state.history[userKey]) {
-          if (Object.prototype.hasOwnProperty.call(dailyHours[userKey], entry.dateKey)) {
-            dailyHours[userKey][entry.dateKey] += entry.duration / 3600000;
-          }
-        }
-      });
-
-      // Compute 3-day moving average for the previous 30 days (indices 2..31)
-      const series = [];
-      for (let i = 2; i < totalDays; i++) {
-        const k0 = dateKeys[i];
-        const k1 = dateKeys[i - 1];
-        const k2 = dateKeys[i - 2];
-
-        const abhiRaw = dailyHours.abhi[k0];
-        const pratishthaRaw = dailyHours.pratishtha[k0];
-
-        const abhiMA3 = (dailyHours.abhi[k2] + dailyHours.abhi[k1] + abhiRaw) / 3;
-        const pratishthaMA3 = (dailyHours.pratishtha[k2] + dailyHours.pratishtha[k1] + pratishthaRaw) / 3;
-
-        series.push({
-          dateKey: k0,
-          label: formatShortAxisDate(k0),
-          abhiMA3,
-          pratishthaMA3,
-          abhiRaw,
-          pratishthaRaw
-        });
-      }
-
-      return series;
-    }
-
-    function updateAndDrawMovingAverageChart() {
-      chartSeriesCache = compute30DayMovingAverageSeries();
-      drawMovingAverageChart();
-    }
-
-    function drawMovingAverageChart() {
-      const canvas = document.getElementById("maChart");
-      const wrapper = document.getElementById("chartWrapper");
-      if (!canvas || !wrapper) return;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      const width = wrapper.clientWidth;
-      const height = wrapper.clientHeight;
-      if (width === 0 || height === 0) return;
-
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-
-      const ctx = canvas.getContext("2d");
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, width, height);
-
-      const series = chartSeriesCache;
-      if (series.length === 0) return;
-
-      const padLeft = 40;
-      const padRight = 14;
-      const padTop = 18;
-      const padBottom = 26;
-      const plotW = Math.max(10, width - padLeft - padRight);
-      const plotH = Math.max(10, height - padTop - padBottom);
-
-      // Determine clean Y-axis scale
-      let maxHours = 0;
-      for (const pt of series) {
-        if (pt.abhiMA3 > maxHours) maxHours = pt.abhiMA3;
-        if (pt.pratishthaMA3 > maxHours) maxHours = pt.pratishthaMA3;
-      }
-      const yMax = maxHours <= 0 ? 2 : Math.max(1, Math.ceil(maxHours * 1.15 * 2) / 2);
-
-      const getX = (idx) => padLeft + (idx / (series.length - 1)) * plotW;
-      const getY = (val) => padTop + plotH - (val / yMax) * plotH;
-
-      // Draw horizontal gridlines & Y-axis labels
-      const ySteps = 4;
-      ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-
-      for (let s = 0; s <= ySteps; s++) {
-        const val = (yMax / ySteps) * s;
-        const y = getY(val);
-
-        ctx.strokeStyle = s === 0 ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(padLeft, y);
-        ctx.lineTo(width - padRight, y);
-        ctx.stroke();
-
-        ctx.fillStyle = "#808690";
-        const label = Number.isInteger(val) ? `${val}h` : `${val.toFixed(1)}h`;
-        ctx.fillText(label, padLeft - 7, y);
-      }
-
-      // Draw X-axis date ticks (every 6 days + final day)
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      ctx.fillStyle = "#808690";
-      const tickIndices = [0, 6, 12, 18, 24, 29];
-      for (const idx of tickIndices) {
-        if (!series[idx]) continue;
-        const x = getX(idx);
-        ctx.fillText(series[idx].label, x, padTop + plotH + 7);
-      }
-
-      // Helper to render each user's line + subtle gradient fill
-      const drawUserLine = (prop, strokeColor, fillTop, fillBottom) => {
-        ctx.save();
-        ctx.beginPath();
-        series.forEach((pt, idx) => {
-          const x = getX(idx);
-          const y = getY(pt[prop]);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-
-        ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 2.25;
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-        ctx.stroke();
-
-        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-        grad.addColorStop(0, fillTop);
-        grad.addColorStop(1, fillBottom);
-
-        ctx.lineTo(getX(series.length - 1), padTop + plotH);
-        ctx.lineTo(getX(0), padTop + plotH);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.restore();
-      };
-
-      drawUserLine("abhiMA3", "#ffdf59", "rgba(255, 223, 89, 0.14)", "rgba(255, 223, 89, 0.0)");
-      drawUserLine("pratishthaMA3", "#58a6ff", "rgba(88, 166, 255, 0.14)", "rgba(88, 166, 255, 0.0)");
-
-      // Draw active hover/touch crosshair & points
-      if (activeHoverIndex !== null && series[activeHoverIndex]) {
-        const pt = series[activeHoverIndex];
-        const x = getX(activeHoverIndex);
-
-        ctx.save();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(x, padTop);
-        ctx.lineTo(x, padTop + plotH);
-        ctx.stroke();
-        ctx.restore();
-
-        [
-          { val: pt.abhiMA3, color: "#ffdf59" },
-          { val: pt.pratishthaMA3, color: "#58a6ff" }
-        ].forEach((dot) => {
-          const y = getY(dot.val);
-          ctx.beginPath();
-          ctx.arc(x, y, 4.2, 0, Math.PI * 2);
-          ctx.fillStyle = dot.color;
-          ctx.fill();
-          ctx.lineWidth = 1.5;
-          ctx.strokeStyle = "#141518";
-          ctx.stroke();
-        });
-      }
-    }
-
-    function handleChartPointer(clientX) {
-      const wrapper = document.getElementById("chartWrapper");
-      const tooltip = document.getElementById("chartTooltip");
-      if (!wrapper || !tooltip || chartSeriesCache.length === 0) return;
-
-      const rect = wrapper.getBoundingClientRect();
-      const padLeft = 40;
-      const padRight = 14;
-      const plotW = Math.max(10, rect.width - padLeft - padRight);
-      const relX = Math.min(Math.max(0, clientX - rect.left - padLeft), plotW);
-      const idx = Math.round((relX / plotW) * (chartSeriesCache.length - 1));
-
-      activeHoverIndex = idx;
-      drawMovingAverageChart();
-
-      const pt = chartSeriesCache[idx];
-      tooltip.innerHTML = `
-        <div style="font-weight:700;color:#f2f3f5;margin-bottom:2px;">${escapeHtml(pt.label)}</div>
-        <div style="color:#ffdf59;">Abhi 3d Avg: <b>${pt.abhiMA3.toFixed(2)}h</b> <span style="color:#949ba4;">(Day: ${pt.abhiRaw.toFixed(2)}h)</span></div>
-        <div style="color:#58a6ff;">Pratishtha 3d Avg: <b>${pt.pratishthaMA3.toFixed(2)}h</b> <span style="color:#949ba4;">(Day: ${pt.pratishthaRaw.toFixed(2)}h)</span></div>
-      `;
-
-      if (idx > chartSeriesCache.length * 0.6) {
-        tooltip.style.left = "auto";
-        tooltip.style.right = "12px";
-      } else {
-        tooltip.style.right = "auto";
-        tooltip.style.left = "48px";
-      }
-      tooltip.classList.add("visible");
-    }
-
-    function clearChartPointer() {
-      activeHoverIndex = null;
-      const tooltip = document.getElementById("chartTooltip");
-      if (tooltip) tooltip.classList.remove("visible");
-      drawMovingAverageChart();
-    }
-
-    const chartWrapperEl = document.getElementById("chartWrapper");
-    chartWrapperEl.addEventListener("mousemove", (e) => handleChartPointer(e.clientX));
-    chartWrapperEl.addEventListener("mouseleave", clearChartPointer);
-    chartWrapperEl.addEventListener("touchstart", (e) => {
-      if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
-    }, { passive: true });
-    chartWrapperEl.addEventListener("touchmove", (e) => {
-      if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
-    }, { passive: true });
-    chartWrapperEl.addEventListener("touchend", clearChartPointer);
-
-    window.addEventListener("resize", drawMovingAverageChart);
-
-    // =========================================================================
-    // 9. BOOT
+    // 8. BOOT
     // =========================================================================
     setActiveUser(currentUser);
     initServiceWorker();
-    updateAndDrawMovingAverageChart();
   </script>
 </body>
 </html>
