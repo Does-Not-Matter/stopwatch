@@ -1,231 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#16171a" />
   <title>stopwatch4two</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="badge.png" />
 
-  <!-- Android PWA & Home Screen App Configuration -->
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#09090b">
-  <meta name="mobile-web-app-capable" content="yes">
-  <link id="favicon" rel="icon" type="image/png" href="icon.png">
-
-  <!-- Google Fonts for consistent rendering on Android & Desktop -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@700&family=Dancing+Script:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Firebase Compat SDKs (v9.23.0 matching firebase-messaging-sw.js) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
 
   <style>
-    /* Core Dark Theme Variables */
     :root {
-      --bg: #09090b;
-      --card-bg: #121215;
-      --border: #27272a;
-      --text: #f4f4f5;
-      --muted: #71717a;
-      --accent-green: #22c55e;
-      --accent-red: #ef4444;
-      --accent-blue: #3b82f6;
-      --glow-color: rgba(167, 139, 250, 0.22);
-      --glow-text: #e9d5ff;
+      --bg: #141518;
+      --card-bg: #1e1f24;
+      --subcard-bg: #26282e;
+      --border: rgba(255, 255, 255, 0.08);
+      --text-primary: #f2f3f5;
+      --text-secondary: #949ba4;
+      --text-muted: #6d727b;
+      --abhi-color: #ffdf59;
+      --pratishtha-color: #58a6ff;
+      --green: #3ba55d;
+      --red: #ed4245;
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
+      color: var(--text-primary);
       min-height: 100vh;
-      min-height: 100dvh;
+      padding: 16px 14px 48px;
       display: flex;
       justify-content: center;
-      padding: max(32px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
     }
 
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 760px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
 
-    .app-title {
-      font-family: 'Dancing Script', cursive;
-      text-align: center;
-      font-size: 2.2rem;
-      font-weight: 600;
-      color: var(--text);
-      letter-spacing: 0.02em;
-      margin-bottom: -6px;
-    }
-
-    /* One-Time Notification Permission Prompt (Only shown in standalone PWA mode) */
-    .notify-prompt {
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      border-radius: 12px;
-      padding: 12px 14px;
+    /* Top Control Bar */
+    .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.82rem;
-      color: #d4d4d8;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
     }
 
-    .notify-prompt.hidden {
-      display: none;
-    }
-
-    .notify-actions {
+    .identity-switch {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
+      background: var(--subcard-bg);
+      padding: 4px;
+      border-radius: 10px;
     }
 
-    .btn-link-user {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      background: rgba(139, 92, 246, 0.18);
-      border: 1px solid rgba(167, 139, 250, 0.4);
-      color: #e9d5ff;
-      border-radius: 6px;
-    }
-
-    .btn-dismiss {
-      padding: 4px 8px;
-      font-size: 0.85rem;
-      background: transparent;
+    .identity-btn {
       border: none;
-      color: var(--muted);
-    }
-
-    /* Illuminated 30-Minute Notes Banner */
-    .notes-stage {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .notes-stage:empty {
-      display: none;
-    }
-
-    .illuminated-note {
-      position: relative;
-      padding: 12px 18px;
-      border-radius: 14px;
-      background: radial-gradient(circle at center, rgba(139, 92, 246, 0.16) 0%, rgba(18, 18, 21, 0.9) 100%);
-      border: 1px solid rgba(167, 139, 250, 0.35);
-      box-shadow: 0 0 24px var(--glow-color), inset 0 0 12px rgba(167, 139, 250, 0.08);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      animation: pulseGlow 5.25s ease-in-out infinite;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 20px rgba(167, 139, 250, 0.18), inset 0 0 10px rgba(167, 139, 250, 0.06); }
-      50% { box-shadow: 0 0 30px rgba(167, 139, 250, 0.32), inset 0 0 16px rgba(167, 139, 250, 0.12); }
-    }
-
-    .note-content {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow: hidden;
-    }
-
-    .note-author {
-      font-size: 0.72rem;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #a78bfa;
-      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .note-text {
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--glow-text);
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      text-shadow: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .identity-btn.active[data-user="abhi"] {
+      background: rgba(255, 223, 89, 0.16);
+      color: var(--abhi-color);
     }
 
-    /* Right-side container holding the heart button and fixed-width timer */
-    .note-meta {
+    .identity-btn.active[data-user="pratishtha"] {
+      background: rgba(88, 166, 255, 0.16);
+      color: var(--pratishtha-color);
+    }
+
+    .notif-btn {
+      border: 1px solid var(--border);
+      background: var(--subcard-bg);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 12.5px;
-      flex-shrink: 0;
+      gap: 6px;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
     }
 
-    /* Borderless heart button matching the ambient note card */
-    .note-tick {
-      width: 18px;
-      height: 18px;
-      padding: 0;
-      border: none;
-      background: transparent;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: rgba(216, 180, 254, 0.55);
-      cursor: pointer;
-      transition: color 0.25s ease, transform 0.2s ease, filter 0.25s ease;
+    .notif-btn.enabled {
+      border-color: rgba(59, 165, 93, 0.4);
+      color: #6ee794;
     }
 
-    .note-tick svg {
-      width: 15px;
-      height: 15px;
-      fill: transparent;
-      stroke: currentColor;
-      stroke-width: 2.1;
-      transition: fill 0.25s ease, stroke 0.25s ease;
+    /* Stopwatch Cards Grid */
+    .timers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
     }
 
-    /* Solid glowing red heart when tapped */
-    .note-tick.seen {
-      color: var(--accent-red);
-      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.55));
+    @media (max-width: 540px) {
+      .timers-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .note-tick.seen svg {
-      fill: var(--accent-red);
-      stroke: var(--accent-red);
-    }
-
-    .note-timer {
-      font-family: 'Chivo Mono', monospace;
-      font-size: 0.72rem;
-      color: #a1a1aa;
-      width: 3ch;
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    /* Clean Stopwatch Cards */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      text-align: center;
+      border-radius: var(--radius);
+      padding: 16px;
     }
 
     /* Smooth transition and tighter 5%-reduced bright-gold glow area when both timers run together */
     .card.stopwatch-card {
       transition: border-color 0.6s ease, box-shadow 0.6s ease, background 0.6s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .container.both-running .card.stopwatch-card {
@@ -244,228 +161,544 @@
       }
     }
 
-    .user-label {
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 12px;
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .time-display-container {
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stopwatch-card.running .status-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(59, 165, 93, 0.7);
+    }
+
+    .today-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--subcard-bg);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .stopwatch-card[data-user="abhi"] .timer-display {
+      color: var(--abhi-color);
+    }
+
+    .stopwatch-card[data-user="pratishtha"] .timer-display {
+      color: var(--pratishtha-color);
+    }
+
+    /* 25-Char Glowing Note */
+    .note-box {
+      min-height: 34px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      margin: 10px 0 20px;
-    }
-
-    .time-display {
-      font-family: 'Chivo Mono', monospace;
-      font-variant-numeric: tabular-nums;
-      font-size: 2.8rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #fafafa;
-    }
-
-    /* Live Green Status Indicator */
-    .status-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background-color: #27272a;
+      background: var(--subcard-bg);
       border: 1px solid rgba(255, 255, 255, 0.05);
-      transition: background-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .status-dot.active {
-      background-color: var(--accent-green);
-      box-shadow: 0 0 12px var(--accent-green);
-    }
-
-    /* Stopwatch Action Buttons */
-    .controls {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    button {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.85rem;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #18181b;
-      color: var(--text);
-      cursor: pointer;
-      transition: opacity 0.15s, background 0.15s;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: box-shadow 0.4s ease, color 0.4s ease, border-color 0.4s ease;
     }
 
-    button:hover:not(:disabled) { opacity: 0.85; }
-    button:active:not(:disabled) { transform: scale(0.98); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .note-box.has-note[data-user="abhi"] {
+      color: #fff3b0;
+      border-color: rgba(255, 223, 89, 0.25);
+      box-shadow: 0 0 12px rgba(255, 223, 89, 0.12);
+    }
 
-    .btn-start { background: var(--accent-green); color: #000; border: none; }
-    .btn-stop { background: var(--accent-red); color: #fff; border: none; }
-    .btn-save { background: var(--accent-blue); color: #fff; border: none; }
+    .note-box.has-note[data-user="pratishtha"] {
+      color: #cbe4ff;
+      border-color: rgba(88, 166, 255, 0.25);
+      box-shadow: 0 0 12px rgba(88, 166, 255, 0.12);
+    }
 
-    /* Compact 30-Minute Note Input Row */
-    .note-input-row {
+    .note-form {
       display: flex;
-      gap: 8px;
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid #1f1f23;
+      gap: 6px;
     }
 
     .note-input {
       flex: 1;
-      min-width: 0;
-      background: #18181b;
+      background: var(--subcard-bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.85rem;
+      border-radius: 9px;
+      padding: 7px 10px;
+      color: var(--text-primary);
+      font-size: 12px;
       outline: none;
-      transition: border-color 0.2s;
     }
 
     .note-input:focus {
-      border-color: #7c3aed;
+      border-color: rgba(255, 255, 255, 0.25);
     }
 
-    .note-input:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.8fr;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-start {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-pause {
+      background: #d97706;
+      color: #fff;
+    }
+
+    .btn-save {
+      background: var(--subcard-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-reset {
+      background: rgba(237, 66, 69, 0.14);
+      color: #ff7b7d;
     }
 
     .btn-note {
-      padding: 8px 14px;
-      font-size: 0.8rem;
-      background: #27272a;
-      border: 1px solid #3f3f46;
-    }
-
-    /* Saved History Log Card */
-    .history-card {
-      background: var(--card-bg);
+      background: var(--subcard-bg);
+      color: var(--text-primary);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 9px;
     }
 
-    .history-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .history-list {
+    /* 3-Day Moving Average Line Graph Card */
+    .chart-card {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 220px;
-      overflow-y: auto;
+      gap: 12px;
     }
 
-    .history-item {
+    .section-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 8px 12px;
-      background: #18181b;
-      border-radius: 8px;
-      font-size: 0.85rem;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .history-item .name { font-weight: 600; }
-    .history-item .duration { font-family: 'Chivo Mono', monospace; font-variant-numeric: tabular-nums; font-weight: 700; color: #a1a1aa; }
-    .history-item .timestamp { font-size: 0.75rem; color: var(--muted); }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      background: var(--subcard-bg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    canvas#maChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: rgba(20, 21, 24, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 5;
+      backdrop-filter: blur(6px);
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    /* Date-Categorized Saved Logs Section */
+    .logs-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .logs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .logs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .user-log-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .user-log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .user-log-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .user-log-total {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .date-groups-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .date-group {
+      background: var(--subcard-bg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .date-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .date-group-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .session-count-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .date-group-sum {
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .user-log-card[data-user="abhi"] .date-group-sum {
+      color: var(--abhi-color);
+    }
+
+    .user-log-card[data-user="pratishtha"] .date-group-sum {
+      color: var(--pratishtha-color);
+    }
+
+    .date-entries {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-entry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .log-entry-row:last-child {
+      border-bottom: none;
+    }
+
+    .log-time-label {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-bullet {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .log-entry-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-duration-val {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delete-log-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .delete-log-btn:hover {
+      color: var(--red);
+      background: rgba(237, 66, 69, 0.12);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      padding: 22px 10px;
+    }
   </style>
 </head>
 <body>
+  <div class="container" id="appContainer">
+    <!-- Identity Switcher & Notification Permission -->
+    <div class="top-bar">
+      <div class="identity-switch">
+        <button class="identity-btn" data-user="abhi" onclick="setActiveUser('abhi')">Abhi</button>
+        <button class="identity-btn" data-user="pratishtha" onclick="setActiveUser('pratishtha')">Pratishtha</button>
+      </div>
+      <button class="notif-btn" id="notifBtn" onclick="enableNotifications()">
+        <span id="notifStatusText">Enable Alerts</span>
+      </button>
+    </div>
 
-  <div class="container" id="main-container">
-    <h1 class="app-title">stopwatch4two</h1>
+    <!-- Stopwatches for Both Users -->
+    <div class="timers-grid">
+      <!-- Abhi Card -->
+      <div class="card stopwatch-card" id="card-abhi" data-user="abhi">
+        <div class="card-header">
+          <div class="user-badge">
+            <span class="status-dot"></span>
+            <span>Abhi</span>
+          </div>
+          <span class="today-pill" id="today-abhi">Today: 0h 0m</span>
+        </div>
+        <div class="timer-display" id="display-abhi">00:00:00</div>
+        <div class="note-box" id="note-display-abhi" data-user="abhi">No active note</div>
+        <div class="note-form" id="note-form-abhi">
+          <input type="text" class="note-input" id="note-input-abhi" maxlength="25" placeholder="25-char note..." />
+          <button class="btn-note" onclick="saveNote('abhi')">Set</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-start" id="toggle-abhi" onclick="toggleTimer('abhi')">Start</button>
+          <button class="btn btn-save" onclick="saveLog('abhi')">Save Log</button>
+          <button class="btn btn-reset" onclick="resetTimer('abhi')">Reset</button>
+        </div>
+      </div>
 
-    <!-- One-time setup prompt: appears only inside installed PWA until linked -->
-    <div class="notify-prompt hidden" id="notify-prompt">
-      <span>Enable alerts for:</span>
-      <div class="notify-actions">
-        <button class="btn-link-user" onclick="setupNotifications('userA')">Pratishtha</button>
-        <button class="btn-link-user" onclick="setupNotifications('userB')">Abhi</button>
-        <button class="btn-dismiss" onclick="dismissPrompt()" title="Dismiss">✕</button>
+      <!-- Pratishtha Card -->
+      <div class="card stopwatch-card" id="card-pratishtha" data-user="pratishtha">
+        <div class="card-header">
+          <div class="user-badge">
+            <span class="status-dot"></span>
+            <span>Pratishtha</span>
+          </div>
+          <span class="today-pill" id="today-pratishtha">Today: 0h 0m</span>
+        </div>
+        <div class="timer-display" id="display-pratishtha">00:00:00</div>
+        <div class="note-box" id="note-display-pratishtha" data-user="pratishtha">No active note</div>
+        <div class="note-form" id="note-form-pratishtha">
+          <input type="text" class="note-input" id="note-input-pratishtha" maxlength="25" placeholder="25-char note..." />
+          <button class="btn-note" onclick="saveNote('pratishtha')">Set</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-start" id="toggle-pratishtha" onclick="toggleTimer('pratishtha')">Start</button>
+          <button class="btn btn-save" onclick="saveLog('pratishtha')">Save Log</button>
+          <button class="btn btn-reset" onclick="resetTimer('pratishtha')">Reset</button>
+        </div>
       </div>
     </div>
 
-    <!-- Illuminated Active 30m Notes Banner -->
-    <div class="notes-stage" id="notes-stage"></div>
-
-    <!-- Pratishtha's Card -->
-    <div class="card stopwatch-card">
-      <div class="user-label">Pratishtha</div>
-      <div class="time-display-container">
-        <div class="time-display" id="time-userA">00:00:00</div>
-        <div class="status-dot" id="dot-userA" title="Status: Off"></div>
+    <!-- 3-Day Moving Average Line Graph (Previous 30 Days) -->
+    <div class="card chart-card">
+      <div class="section-header">
+        <div>
+          <div class="section-title">3-Day Moving Average (Last 30 Days)</div>
+          <div class="section-subtitle">Rolling 3-day average of daily saved hours</div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <span class="legend-swatch" style="background: var(--abhi-color);"></span>
+            <span>Abhi</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch" style="background: var(--pratishtha-color);"></span>
+            <span>Pratishtha</span>
+          </div>
+        </div>
       </div>
-      <div class="controls">
-        <button class="btn-start" onclick="start('userA', 'Pratishtha')">Start</button>
-        <button class="btn-stop" onclick="stop('userA')">Stop</button>
-        <button onclick="reset('userA')">Reset</button>
-        <button class="btn-save" onclick="save('userA', 'Pratishtha')">Log</button>
+      <div class="chart-wrapper" id="chartWrapper">
+        <canvas id="maChart"></canvas>
+        <div class="chart-tooltip" id="chartTooltip"></div>
       </div>
-      <form class="note-input-row" onsubmit="sendNote(event, 'userA', 'Pratishtha')">
-        <input type="text" class="note-input" id="input-userA" maxlength="25" placeholder="Drop a 30m note (25 max)..." autocomplete="off">
-        <button type="submit" class="btn-note" id="btn-note-userA">Send</button>
-      </form>
     </div>
 
-    <!-- Abhi's Card -->
-    <div class="card stopwatch-card">
-      <div class="user-label">Abhi</div>
-      <div class="time-display-container">
-        <div class="time-display" id="time-userB">00:00:00</div>
-        <div class="status-dot" id="dot-userB" title="Status: Off"></div>
+    <!-- Date-Categorized Saved History Logs -->
+    <div class="logs-section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Saved Logs</div>
+          <div class="section-subtitle">Categorized by date with individual session timestamps</div>
+        </div>
       </div>
-      <div class="controls">
-        <button class="btn-start" onclick="start('userB', 'Abhi')">Start</button>
-        <button class="btn-stop" onclick="stop('userB')">Stop</button>
-        <button onclick="reset('userB')">Reset</button>
-        <button class="btn-save" onclick="save('userB', 'Abhi')">Log</button>
-      </div>
-      <form class="note-input-row" onsubmit="sendNote(event, 'userB', 'Abhi')">
-        <input type="text" class="note-input" id="input-userB" maxlength="25" placeholder="Drop a 30m note (25 max)..." autocomplete="off">
-        <button type="submit" class="btn-note" id="btn-note-userB">Send</button>
-      </form>
-    </div>
 
-    <!-- Saved Logs Card -->
-    <div class="history-card">
-      <div class="history-title">Saved Logs</div>
-      <div class="history-list" id="history-container">
-        <div style="font-size: 0.85rem; color: var(--muted); text-align: center; padding: 12px;">No logged times yet</div>
+      <div class="logs-grid">
+        <!-- Abhi Date-Categorized Logs -->
+        <div class="card user-log-card" data-user="abhi">
+          <div class="user-log-header">
+            <div class="user-log-name">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--abhi-color);display:inline-block;"></span>
+              <span>Abhi</span>
+            </div>
+            <span class="user-log-total" id="alltime-abhi">30d Total: 0h 0m</span>
+          </div>
+          <div class="date-groups-list" id="logs-list-abhi">
+            <div class="empty-state">No saved logs yet</div>
+          </div>
+        </div>
+
+        <!-- Pratishtha Date-Categorized Logs -->
+        <div class="card user-log-card" data-user="pratishtha">
+          <div class="user-log-header">
+            <div class="user-log-name">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--pratishtha-color);display:inline-block;"></span>
+              <span>Pratishtha</span>
+            </div>
+            <span class="user-log-total" id="alltime-pratishtha">30d Total: 0h 0m</span>
+          </div>
+          <div class="date-groups-list" id="logs-list-pratishtha">
+            <div class="empty-state">No saved logs yet</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Firebase App, Realtime Database, and Cloud Messaging SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-
   <script>
     // =========================================================================
-    // 1. CONFIGURATION (PASTE YOUR REAL KEYS & CLOUDFLARE WORKER URL HERE)
+    // 1. CONFIGURATION
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAG8e7n7-fH1KfY8jDGZ1sdXQmfilXwE9k",
@@ -481,565 +714,806 @@
     const WORKER_URL = "https://stopwatch-push.abhishekbosegd.workers.dev/";
 
     // =========================================================================
-    // 2. ROUNDED BROWSER TAB FAVICON (Keeps Android home screen icon unchanged)
+    // 2. INITIALIZATION & STATE
     // =========================================================================
-    (function roundFavicon() {
-      const img = new Image();
-      img.src = 'icon.png';
-      img.onload = () => {
-        const size = 64;
-        const radius = 16;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-
-        ctx.beginPath();
-        ctx.moveTo(radius, 0);
-        ctx.lineTo(size - radius, 0);
-        ctx.quadraticCurveTo(size, 0, size, radius);
-        ctx.lineTo(size, size - radius);
-        ctx.quadraticCurveTo(size, size, size - radius, size);
-        ctx.lineTo(radius, size);
-        ctx.quadraticCurveTo(0, size, 0, size - radius);
-        ctx.lineTo(0, radius);
-        ctx.quadraticCurveTo(0, 0, radius, 0);
-        ctx.closePath();
-        ctx.clip();
-
-        ctx.drawImage(img, 0, 0, size, size);
-        document.getElementById('favicon').href = canvas.toDataURL('image/png');
-      };
-    })();
-
-    // =========================================================================
-    // 3. FIREBASE & ANDROID PUSH NOTIFICATION SETUP (Multi-device supported)
-    // =========================================================================
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
-    const messaging = firebase.messaging();
+    const messaging = firebase.messaging.isSupported() ? firebase.messaging() : null;
 
+    const USERS = {
+      abhi: { key: "abhi", name: "Abhi", color: "#ffdf59" },
+      pratishtha: { key: "pratishtha", name: "Pratishtha", color: "#58a6ff" }
+    };
+
+    let currentUser = localStorage.getItem("sw4two_user") || "abhi";
     let swRegistration = null;
 
-    if ('serviceWorker' in navigator && 'Notification' in window) {
-      navigator.serviceWorker.register('./firebase-messaging-sw.js')
-        .then(async (reg) => {
-          swRegistration = reg;
-          await reg.update();
-          await checkNotificationState();
-        })
-        .catch((err) => console.error('Service Worker error:', err));
-    }
-
-    // Show native system notification via Service Worker when app is open in foreground
-    // Uses the exact same 'tag' and 'badge.png' so Android never creates a duplicate or square icon
-    messaging.onMessage(async (payload) => {
-      if (Notification.permission !== 'granted') return;
-      const data = payload.data || {};
-      const notif = payload.notification || {};
-      const title = data.title || notif.title;
-      if (!title) return;
-
-      const reg = swRegistration || await navigator.serviceWorker.ready;
-      const options = {
-        body: data.body ?? notif.body ?? '',
-        badge: 'badge.png',
-        icon: 'transparent.png',
-        tag: data.eventId || 'stopwatch4two-alert',
-        renotify: true,
-        data: {
-          link: data.link || './'
-        }
-      };
-
-      const imageUrl = data.image || notif.image;
-      if (imageUrl) {
-        options.image = imageUrl;
+    const state = {
+      timers: {
+        abhi: { running: false, start: 0, accumulated: 0 },
+        pratishtha: { running: false, start: 0, accumulated: 0 }
+      },
+      notes: {
+        abhi: "",
+        pratishtha: ""
+      },
+      history: {
+        abhi: [],
+        pratishtha: []
       }
+    };
 
-      reg.showNotification(title, options);
-    });
+    // Tracks whether overtake alert already fired during the current continuous run
+    const overtakeSentThisRun = { abhi: false, pratishtha: false };
 
-    // Only prompt inside the installed standalone PWA; silently keep token synced afterward
-    async function checkNotificationState() {
-      const linkedUser = localStorage.getItem('linkedNotifyUser');
-      const dismissed = localStorage.getItem('notifyPromptDismissed');
-      const promptEl = document.getElementById('notify-prompt');
-      const isInstalledApp = window.matchMedia('(display-mode: standalone)').matches;
-
-      if (Notification.permission === 'granted' && linkedUser) {
-        promptEl.classList.add('hidden');
-        try {
-          const token = await messaging.getToken({
-            vapidKey: VAPID_KEY,
-            serviceWorkerRegistration: swRegistration
-          });
-          if (token) await db.ref(`tokens/${linkedUser}/${token}`).set(true);
-        } catch (e) {
-          console.error('Silent token refresh failed:', e);
-        }
-      } else if (isInstalledApp && Notification.permission !== 'denied' && !dismissed) {
-        promptEl.classList.remove('hidden');
-      }
-    }
-
-    async function setupNotifications(user) {
-      try {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') {
-          dismissPrompt();
-          return;
-        }
-
-        if (!swRegistration) {
-          swRegistration = await navigator.serviceWorker.ready;
-        }
-
-        const token = await messaging.getToken({
-          vapidKey: VAPID_KEY,
-          serviceWorkerRegistration: swRegistration
-        });
-
-        if (token) {
-          await db.ref(`tokens/${user}/${token}`).set(true);
-          localStorage.setItem('linkedNotifyUser', user);
-          document.getElementById('notify-prompt').classList.add('hidden');
-        }
-      } catch (err) {
-        console.error('Notification setup error:', err);
-      }
-    }
-
-    function dismissPrompt() {
-      localStorage.setItem('notifyPromptDismissed', 'true');
-      document.getElementById('notify-prompt').classList.add('hidden');
-    }
+    // Cached 30-day chart points for interactive hover/touch tooltip
+    let chartSeriesCache = [];
+    let activeHoverIndex = null;
 
     // =========================================================================
-    // 4. REALTIME STOPWATCH SYNC, OVERTAKE DETECTION & START COOLDOWNS
+    // 3. DATE & FORMATTING HELPERS (Local Timezone Accurate)
     // =========================================================================
-    const timers = {
-      userA: { running: false, start: 0, accumulated: 0 },
-      userB: { running: false, start: 0, accumulated: 0 }
-    };
-
-    // Wait for timers, leader, AND serverTimeOffset before checking overtakes
-    const initialSync = {
-      userA: false,
-      userB: false,
-      leader: false,
-      offset: false
-    };
-
-    const activeNotes = {
-      userA: null,
-      userB: null
-    };
-
-    const startCooldowns = {
-      userA: 0,
-      userB: 0
-    };
-
-    let currentLeader = null;
-
-    const THIRTY_MINS_MS = 30 * 60 * 1000;
-    let serverOffset = 0;
-    let rafId = null;
-
-    db.ref('.info/serverTimeOffset').on('value', snap => {
-      serverOffset = snap.val() || 0;
-      initialSync.offset = true;
-      updateNotesUI();
-    });
-
-    function getServerNow() {
-      return Date.now() + serverOffset;
+    function getLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    function getCurrentTotal(user, now = getServerNow()) {
-      let total = timers[user].accumulated;
-      if (timers[user].running) {
-        total += Math.max(0, now - timers[user].start);
+    function parseLocalDateKey(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function normalizeDateKey(rawDate, timestamp) {
+      if (typeof rawDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawDate.trim())) {
+        return rawDate.trim();
       }
-      return total;
+      if (typeof timestamp === "number" && timestamp > 0) {
+        return getLocalDateKey(new Date(timestamp));
+      }
+      if (typeof rawDate === "string" && rawDate.trim()) {
+        const parsed = new Date(rawDate);
+        if (!Number.isNaN(parsed.getTime())) {
+          return getLocalDateKey(parsed);
+        }
+      }
+      return getLocalDateKey(new Date());
     }
 
-    function formatTime(ms) {
-      const totalSec = Math.floor(Math.max(0, ms) / 1000);
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-      const s = String(totalSec % 60).padStart(2, '0');
+    function formatFriendlyDate(dateKey) {
+      const todayKey = getLocalDateKey(new Date());
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterdayKey = getLocalDateKey(yesterdayDate);
+
+      const dateObj = parseLocalDateKey(dateKey);
+      const shortDate = dateObj.toLocaleDateString([], {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+
+      if (dateKey === todayKey) return `Today · ${shortDate}`;
+      if (dateKey === yesterdayKey) return `Yesterday · ${shortDate}`;
+      return dateObj.toLocaleDateString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    function formatShortAxisDate(dateKey) {
+      const dateObj = parseLocalDateKey(dateKey);
+      return dateObj.toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+
+    function formatClockTime(timestamp) {
+      if (!timestamp) return "--:--";
+      return new Date(timestamp).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function formatHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
       return `${h}:${m}:${s}`;
     }
 
-    // Sync leader state from Firebase (never overwrite it backwards on page load)
-    db.ref('leader').on('value', snap => {
-      currentLeader = snap.exists() ? snap.val() : 'none';
-      initialSync.leader = true;
-      checkOvertake(getServerNow());
-    });
+    function formatCompactDuration(ms) {
+      const totalMin = Math.round(Math.max(0, ms) / 60000);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      if (h === 0) return `${m}m`;
+      return `${h}h ${m}m`;
+    }
 
-    // Evaluates whether a trailing watch has genuinely overtaken a stopped leading watch
-    function checkOvertake(now) {
-      if (!initialSync.userA || !initialSync.userB || !initialSync.leader || !initialSync.offset) return;
+    function formatDetailedDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) return `${h}h ${m}m ${s}s`;
+      if (m > 0) return `${m}m ${s}s`;
+      return `${s}s`;
+    }
 
-      const secA = Math.floor(getCurrentTotal('userA', now) / 1000);
-      const secB = Math.floor(getCurrentTotal('userB', now) / 1000);
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-      if (secA === secB) return; // Tied — neither has surpassed the other yet
+    // =========================================================================
+    // 4. IDENTITY & PUSH NOTIFICATIONS
+    // =========================================================================
+    function setActiveUser(userKey) {
+      currentUser = userKey;
+      localStorage.setItem("sw4two_user", userKey);
 
-      const aheadUser = secA > secB ? 'userA' : 'userB';
-      const behindUser = secA > secB ? 'userB' : 'userA';
-      const secBehind = Math.min(secA, secB);
+      document.querySelectorAll(".identity-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.user === userKey);
+      });
 
-      // Case 1: Nobody was leading before (e.g., starting from 00:00:00).
-      // Record the initial leader silently without sending an overtake notification.
-      if (currentLeader === 'none') {
-        db.ref('leader').transaction(val => {
-          if (val === null || val === 'none') return aheadUser;
-          return;
-        });
-        return;
-      }
+      document.getElementById("note-form-abhi").style.display = userKey === "abhi" ? "flex" : "none";
+      document.getElementById("note-form-pratishtha").style.display = userKey === "pratishtha" ? "flex" : "none";
 
-      // Case 2: Genuine overtake — only triggers when:
-      // 1. The user now ahead was previously behind (currentLeader === behindUser)
-      // 2. The overtaker's watch is actively running (timers[aheadUser].running)
-      // 3. The previous leader's watch is currently turned OFF (!timers[behindUser].running)
-      // 4. The previous leader actually had > 0 seconds on their watch (secBehind > 0)
-      if (
-        currentLeader === behindUser &&
-        timers[aheadUser].running &&
-        !timers[behindUser].running &&
-        secBehind > 0
-      ) {
-        db.ref('leader').transaction(val => {
-          if (val === behindUser) return aheadUser;
-          return; // Abort if another device already claimed this overtake
-        }, (error, committed) => {
-          if (committed && WORKER_URL && !WORKER_URL.includes('YOUR_SUBDOMAIN')) {
-            fetch(WORKER_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                type: 'overtake',
-                senderUser: aheadUser,
-                recipientUser: behindUser // Notify the previous leader who now has less time
-              })
-            }).catch(err => console.error('Overtake push trigger failed:', err));
-          }
-        });
+      if (Notification.permission === "granted") {
+        registerFcmToken();
       }
     }
 
-    function renderLoop() {
-      const now = getServerNow();
-      let anyRunning = false;
-      let digitChanged = false;
-
-      ['userA', 'userB'].forEach(user => {
-        if (timers[user].running) anyRunning = true;
-        const total = getCurrentTotal(user, now);
-        const el = document.getElementById(`time-${user}`);
-        const formatted = formatTime(total);
-        if (el.innerText !== formatted) {
-          el.innerText = formatted;
-          digitChanged = true;
-        }
-      });
-
-      // Check for an overtake whenever a displayed second ticks over
-      if (digitChanged) {
-        checkOvertake(now);
+    async function initServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+      } catch (err) {
+        console.error("SW registration failed:", err);
       }
 
-      if (anyRunning) {
-        rafId = requestAnimationFrame(renderLoop);
+      if (Notification.permission === "granted") {
+        updateNotifButton(true);
+        registerFcmToken();
+      }
+    }
+
+    function updateNotifButton(granted) {
+      const btn = document.getElementById("notifBtn");
+      const label = document.getElementById("notifStatusText");
+      if (granted) {
+        btn.classList.add("enabled");
+        label.textContent = "Alerts Active";
       } else {
-        rafId = null;
+        btn.classList.remove("enabled");
+        label.textContent = "Enable Alerts";
       }
     }
 
-    ['userA', 'userB'].forEach(user => {
-      db.ref(`timers/${user}`).on('value', snap => {
-        const val = snap.val() || { running: false, start: 0, accumulated: 0 };
-        timers[user].running = val.running;
-        timers[user].start = val.start;
-        timers[user].accumulated = val.accumulated;
-        initialSync[user] = true;
+    async function enableNotifications() {
+      if (!("Notification" in window)) return;
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        updateNotifButton(true);
+        await registerFcmToken();
+      }
+    }
 
-        // Illuminate both stopwatch cards faintly when both timers are active simultaneously
-        const bothRunning = timers.userA.running && timers.userB.running;
-        document.getElementById('main-container').classList.toggle('both-running', bothRunning);
+    async function registerFcmToken() {
+      if (!messaging || Notification.permission !== "granted") return;
+      try {
+        const reg = swRegistration || (await navigator.serviceWorker.ready);
+        const token = await messaging.getToken({
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration: reg
+        });
+        if (token) {
+          await db.ref(`tokens/${currentUser}/${encodeURIComponent(token)}`).set(true);
+        }
+      } catch (err) {
+        console.error("FCM token error:", err);
+      }
+    }
 
-        const dot = document.getElementById(`dot-${user}`);
+    if (messaging) {
+      messaging.onMessage(async (payload) => {
+        if (Notification.permission !== "granted") return;
+        const data = payload.data || {};
+        const notif = payload.notification || {};
+        const title = data.title || notif.title;
+        if (!title) return;
 
-        if (val.running) {
-          dot.classList.add('active');
-          dot.setAttribute('title', 'Status: Running');
-          if (!rafId) rafId = requestAnimationFrame(renderLoop);
+        const reg = swRegistration || (await navigator.serviceWorker.ready);
+        const options = {
+          body: data.body ?? notif.body ?? "",
+          badge: "badge.png",
+          icon: "transparent.png",
+          tag: data.eventId || "stopwatch4two-alert",
+          renotify: true,
+          data: {
+            link: data.link || "./"
+          }
+        };
+
+        const imageUrl = data.image || notif.image;
+        if (imageUrl) {
+          options.image = imageUrl;
+        }
+
+        reg.showNotification(title, options);
+      });
+    }
+
+    async function notifyWorker(payload) {
+      if (!WORKER_URL || WORKER_URL.includes("YOUR_WORKER_SUBDOMAIN")) return;
+      try {
+        await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error("Worker dispatch failed:", err);
+      }
+    }
+
+    // =========================================================================
+    // 5. FIREBASE REALTIME LISTENERS (timers, notes, history)
+    // =========================================================================
+    ["abhi", "pratishtha"].forEach((userKey) => {
+      // Timer state sync
+      db.ref(`timers/${userKey}`).on("value", (snap) => {
+        const val = snap.val() || {};
+        state.timers[userKey] = {
+          running: val.running === true,
+          start: Number(val.start || 0),
+          accumulated: Number(val.accumulated || 0)
+        };
+        if (!state.timers[userKey].running) {
+          overtakeSentThisRun[userKey] = false;
+        }
+        renderTimers();
+      });
+
+      // 25-char note sync
+      db.ref(`notes/${userKey}`).on("value", (snap) => {
+        const text = snap.val() || "";
+        state.notes[userKey] = text;
+        const box = document.getElementById(`note-display-${userKey}`);
+        if (text) {
+          box.textContent = text;
+          box.classList.add("has-note");
         } else {
-          dot.classList.remove('active');
-          dot.setAttribute('title', 'Status: Off');
-          document.getElementById(`time-${user}`).innerText = formatTime(val.accumulated);
+          box.textContent = "No active note";
+          box.classList.remove("has-note");
         }
-
-        checkOvertake(getServerNow());
       });
 
-      db.ref(`notes/${user}`).on('value', snap => {
-        activeNotes[user] = snap.val();
-        updateNotesUI();
-      });
+      // Saved history sync
+      db.ref(`history/${userKey}`).on("value", (snap) => {
+        const rawObj = snap.val() || {};
+        const parsedEntries = [];
 
-      db.ref(`startCooldowns/${user}`).on('value', snap => {
-        startCooldowns[user] = snap.val() || 0;
+        Object.entries(rawObj).forEach(([id, entry]) => {
+          if (!entry || typeof entry !== "object") return;
+          const durationMs = Number(entry.duration ?? entry.ms ?? entry.elapsed ?? 0);
+          const timestamp = Number(entry.timestamp ?? entry.loggedAt ?? entry.time ?? entry.createdAt ?? 0);
+          if (durationMs <= 0) return;
+
+          const dateKey = normalizeDateKey(entry.date, timestamp);
+
+          parsedEntries.push({
+            id,
+            duration: durationMs,
+            timestamp,
+            dateKey
+          });
+        });
+
+        state.history[userKey] = parsedEntries;
+        renderUserDateGroupedLogs(userKey);
+        renderTimers();
+        updateAndDrawMovingAverageChart();
       });
     });
 
     // =========================================================================
-    // 5. 30-MINUTE ILLUMINATED NOTES, HEART REACTION & LIVE 25-CHAR CLAMP
+    // 6. STOPWATCH CONTROLS & OVERTAKE CHECK
     // =========================================================================
-    function toggleNoteSeen(user) {
-      const note = activeNotes[user];
-      if (!note) return;
-      db.ref(`notes/${user}/seen`).set(!note.seen);
+    function getLiveElapsed(userKey, now = Date.now()) {
+      const t = state.timers[userKey];
+      return (t.accumulated || 0) + (t.running ? Math.max(0, now - t.start) : 0);
     }
 
-    function updateNotesUI() {
-      const now = getServerNow();
-      const stage = document.getElementById('notes-stage');
+    async function toggleTimer(userKey) {
+      const now = Date.now();
+      const t = state.timers[userKey];
+      const otherUser = userKey === "abhi" ? "pratishtha" : "abhi";
 
-      ['userA', 'userB'].forEach(user => {
-        const note = activeNotes[user];
-        const input = document.getElementById(`input-${user}`);
-        const btn = document.getElementById(`btn-note-${user}`);
-        const existingCard = document.getElementById(`note-card-${user}`);
+      if (t.running) {
+        const elapsed = getLiveElapsed(userKey, now);
+        await db.ref(`timers/${userKey}`).set({
+          running: false,
+          start: 0,
+          accumulated: elapsed
+        });
+      } else {
+        overtakeSentThisRun[userKey] = false;
+        await db.ref(`timers/${userKey}`).set({
+          running: true,
+          start: now,
+          accumulated: t.accumulated || 0
+        });
 
-        if (note && note.expiresAt > now) {
-          const remainingMs = note.expiresAt - now;
-          const minsLeft = Math.ceil(remainingMs / 60000);
-
-          input.disabled = true;
-          btn.disabled = true;
-          input.placeholder = `Locked (${minsLeft}m left)`;
-
-          // Reuse existing DOM card so the 5.25s CSS glow animation never resets
-          if (existingCard && existingCard.dataset.expiresAt === String(note.expiresAt)) {
-            existingCard.querySelector('.note-timer').textContent = `${minsLeft}m`;
-            const tickBtn = existingCard.querySelector('.note-tick');
-            tickBtn.className = note.seen ? 'note-tick seen' : 'note-tick';
-            tickBtn.title = note.seen ? 'Liked' : 'Like note';
-            return;
-          }
-
-          if (existingCard) existingCard.remove();
-
-          const card = document.createElement('div');
-          card.id = `note-card-${user}`;
-          card.className = 'illuminated-note';
-          card.dataset.expiresAt = String(note.expiresAt);
-
-          const content = document.createElement('div');
-          content.className = 'note-content';
-
-          const author = document.createElement('span');
-          author.className = 'note-author';
-          author.textContent = note.name + ':';
-
-          const text = document.createElement('span');
-          text.className = 'note-text';
-          text.textContent = note.text;
-
-          content.appendChild(author);
-          content.appendChild(text);
-
-          const meta = document.createElement('div');
-          meta.className = 'note-meta';
-
-          const tickBtn = document.createElement('button');
-          tickBtn.type = 'button';
-          tickBtn.className = note.seen ? 'note-tick seen' : 'note-tick';
-          tickBtn.title = note.seen ? 'Liked' : 'Like note';
-          tickBtn.innerHTML = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
-          tickBtn.onclick = () => toggleNoteSeen(user);
-
-          const timer = document.createElement('span');
-          timer.className = 'note-timer';
-          timer.textContent = `${minsLeft}m`;
-
-          meta.appendChild(tickBtn);
-          meta.appendChild(timer);
-
-          card.appendChild(content);
-          card.appendChild(meta);
-
-          if (user === 'userA' && stage.firstChild) {
-            stage.insertBefore(card, stage.firstChild);
-          } else {
-            stage.appendChild(card);
-          }
-        } else {
-          if (existingCard) existingCard.remove();
-          input.disabled = false;
-          btn.disabled = false;
-          input.placeholder = 'Drop a 30m note (25 max)...';
-
-          if (note && note.expiresAt <= now) {
-            db.ref(`notes/${user}`).remove();
-          }
-        }
-      });
-    }
-
-    setInterval(updateNotesUI, 5000);
-
-    // Enforce 25-character limit live on every keystroke (overrides Android IME composition buffering)
-    document.querySelectorAll('.note-input').forEach((input) => {
-      input.addEventListener('input', () => {
-        const chars = Array.from(input.value);
-        if (chars.length > 25) {
-          input.value = chars.slice(0, 25).join('');
-        }
-      });
-    });
-
-    function sendNote(event, user, name) {
-      event.preventDefault();
-      const now = getServerNow();
-
-      if (activeNotes[user] && activeNotes[user].expiresAt > now) return;
-
-      const input = document.getElementById(`input-${user}`);
-      const raw = input.value.trim();
-      const text = Array.from(raw).slice(0, 25).join('');
-      if (!text) return;
-
-      input.value = '';
-
-      db.ref(`notes/${user}`).set({
-        name: name,
-        text: text,
-        expiresAt: now + THIRTY_MINS_MS,
-        seen: false
-      });
-
-      const recipientUser = user === 'userA' ? 'userB' : 'userA';
-      if (WORKER_URL && !WORKER_URL.includes('YOUR_SUBDOMAIN')) {
-        fetch(WORKER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: 'note',
-            senderUser: user,
-            senderName: name,
-            recipientUser: recipientUser,
-            noteText: text
-          })
-        }).catch(err => console.error('Note push trigger failed:', err));
+        notifyWorker({
+          type: "start",
+          senderUser: userKey,
+          senderName: USERS[userKey].name,
+          recipientUser: otherUser
+        });
       }
     }
 
-    // =========================================================================
-    // 6. SAVED LOGS & STOPWATCH CONTROLS
-    // =========================================================================
-    db.ref('history').limitToLast(20).on('value', snap => {
-      const container = document.getElementById('history-container');
-      const data = snap.val();
-      if (!data) {
-        container.innerHTML = '<div style="font-size: 0.85rem; color: var(--muted); text-align: center; padding: 12px;">No logged times yet</div>';
-        return;
-      }
+    async function saveLog(userKey) {
+      const now = Date.now();
+      const elapsed = getLiveElapsed(userKey, now);
+      if (elapsed < 1000) return;
 
-      container.innerHTML = '';
-      Object.values(data).reverse().forEach(row => {
-        const item = document.createElement('div');
-        item.className = 'history-item';
-        item.innerHTML = `
-          <div><span class="name">${row.name}</span> <span class="timestamp">${row.date}</span></div>
-          <div class="duration">${row.duration}</div>
-        `;
-        container.appendChild(item);
-      });
-    });
+      const dateKey = getLocalDateKey(new Date(now));
 
-    function start(user, name) {
-      if (timers[user].running) return;
-      const now = getServerNow();
-      const acc = timers[user].accumulated;
-      const alignedStart = Math.floor((now - acc) / 1000) * 1000 + acc;
-
-      db.ref(`timers/${user}`).set({
-        running: true,
-        start: alignedStart,
-        accumulated: acc
+      await db.ref(`history/${userKey}`).push({
+        duration: elapsed,
+        timestamp: now,
+        date: dateKey
       });
 
-      // Trigger "they'd kill to see you fall" push alert only if:
-      // 1. 30 minutes have passed since the last start alert
-      // 2. The recipient's stopwatch is NOT already running
-      const recipientUser = user === 'userA' ? 'userB' : 'userA';
-      const isCoolingDown = now - startCooldowns[user] < THIRTY_MINS_MS;
-      const isRecipientAlreadyRunning = timers[recipientUser].running;
-
-      if (!isCoolingDown && !isRecipientAlreadyRunning && WORKER_URL && !WORKER_URL.includes('YOUR_SUBDOMAIN')) {
-        startCooldowns[user] = now;
-        fetch(WORKER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: 'start',
-            senderUser: user,
-            senderName: name,
-            recipientUser: recipientUser
-          })
-        }).catch(err => console.error('Start push trigger failed:', err));
-      }
-    }
-
-    function stop(user) {
-      if (!timers[user].running) return;
-      const elapsed = Math.max(0, getServerNow() - timers[user].start);
-      db.ref(`timers/${user}`).set({
-        running: false,
-        start: 0,
-        accumulated: timers[user].accumulated + elapsed
-      });
-    }
-
-    // Silently updates the leader baseline when a user resets or logs their timer to 0,
-    // preventing a false overtake notification while allowing future overtakes to work.
-    function syncLeaderAfterZeroing(resetUser) {
-      const otherUser = resetUser === 'userA' ? 'userB' : 'userA';
-      const otherSec = Math.floor(getCurrentTotal(otherUser) / 1000);
-      const nextLeader = otherSec > 0 ? otherUser : 'none';
-      db.ref('leader').set(nextLeader);
-    }
-
-    function reset(user) {
-      db.ref(`timers/${user}`).set({ running: false, start: 0, accumulated: 0 });
-      syncLeaderAfterZeroing(user);
-    }
-
-    function save(user, name) {
-      let total = timers[user].accumulated;
-      if (timers[user].running) total += Math.max(0, getServerNow() - timers[user].start);
-      if (total <= 0) return;
-
-      db.ref('history').push({
-        name: name,
-        duration: formatTime(total),
-        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-
-      db.ref(`timers/${user}`).set({
+      await db.ref(`timers/${userKey}`).set({
         running: false,
         start: 0,
         accumulated: 0
       });
-      syncLeaderAfterZeroing(user);
     }
+
+    async function resetTimer(userKey) {
+      const elapsed = getLiveElapsed(userKey);
+      if (elapsed === 0 && !state.timers[userKey].running) return;
+      if (!confirm(`Reset ${USERS[userKey].name}'s current stopwatch without saving?`)) return;
+
+      await db.ref(`timers/${userKey}`).set({
+        running: false,
+        start: 0,
+        accumulated: 0
+      });
+    }
+
+    async function deleteLogEntry(userKey, logId) {
+      if (!confirm("Delete this saved log entry?")) return;
+      await db.ref(`history/${userKey}/${logId}`).remove();
+    }
+
+    async function saveNote(userKey) {
+      const input = document.getElementById(`note-input-${userKey}`);
+      const text = input.value.trim().slice(0, 25);
+      const otherUser = userKey === "abhi" ? "pratishtha" : "abhi";
+
+      await db.ref(`notes/${userKey}`).set(text);
+      input.value = "";
+
+      if (text) {
+        notifyWorker({
+          type: "note",
+          senderUser: userKey,
+          senderName: USERS[userKey].name,
+          recipientUser: otherUser,
+          noteText: text
+        });
+      }
+    }
+
+    function renderTimers() {
+      const now = Date.now();
+      const todayKey = getLocalDateKey(new Date(now));
+
+      ["abhi", "pratishtha"].forEach((userKey) => {
+        const t = state.timers[userKey];
+        const liveMs = getLiveElapsed(userKey, now);
+
+        document.getElementById(`display-${userKey}`).textContent = formatHMS(liveMs);
+
+        const card = document.getElementById(`card-${userKey}`);
+        const toggleBtn = document.getElementById(`toggle-${userKey}`);
+        card.classList.toggle("running", t.running);
+
+        if (t.running) {
+          toggleBtn.textContent = "Pause";
+          toggleBtn.className = "btn btn-pause";
+        } else {
+          toggleBtn.textContent = "Start";
+          toggleBtn.className = "btn btn-start";
+        }
+
+        // Sum saved history for today + live running timer
+        const savedTodayMs = state.history[userKey]
+          .filter((l) => l.dateKey === todayKey)
+          .reduce((acc, l) => acc + l.duration, 0);
+
+        document.getElementById(`today-${userKey}`).textContent =
+          `Today: ${formatCompactDuration(savedTodayMs + liveMs)}`;
+      });
+
+      // Toggle faint bright-gold glow when both timers are running simultaneously
+      const bothRunning = state.timers.abhi.running && state.timers.pratishtha.running;
+      document.getElementById("appContainer").classList.toggle("both-running", bothRunning);
+
+      // Check overtake condition for active user
+      checkOvertake(now);
+    }
+
+    function checkOvertake(now) {
+      const me = currentUser;
+      const other = me === "abhi" ? "pratishtha" : "abhi";
+      if (!state.timers[me].running || state.timers[other].running || overtakeSentThisRun[me]) return;
+
+      const myTotal = getLiveElapsed(me, now);
+      const otherTotal = getLiveElapsed(other, now);
+
+      if (otherTotal >= 1000 && myTotal > otherTotal) {
+        overtakeSentThisRun[me] = true;
+        notifyWorker({
+          type: "overtake",
+          senderUser: me,
+          recipientUser: other
+        });
+      }
+    }
+
+    setInterval(renderTimers, 250);
+
+    // =========================================================================
+    // 7. DATE-CATEGORIZED SAVED LOGS RENDERER
+    // =========================================================================
+    function renderUserDateGroupedLogs(userKey) {
+      const container = document.getElementById(`logs-list-${userKey}`);
+      const logs = state.history[userKey];
+
+      // Calculate previous 30 days total for the header pill
+      const cutoffDate = new Date();
+      cutoffDate.setHours(0, 0, 0, 0);
+      cutoffDate.setDate(cutoffDate.getDate() - 29);
+      const cutoffKey = getLocalDateKey(cutoffDate);
+
+      const last30Ms = logs
+        .filter((l) => l.dateKey >= cutoffKey)
+        .reduce((sum, l) => sum + l.duration, 0);
+
+      document.getElementById(`alltime-${userKey}`).textContent =
+        `30d Total: ${formatCompactDuration(last30Ms)}`;
+
+      if (logs.length === 0) {
+        container.innerHTML = `<div class="empty-state">No saved logs yet</div>`;
+        return;
+      }
+
+      // 1. Group entries by local calendar dateKey (YYYY-MM-DD)
+      const groupsByDate = new Map();
+      for (const entry of logs) {
+        if (!groupsByDate.has(entry.dateKey)) {
+          groupsByDate.set(entry.dateKey, []);
+        }
+        groupsByDate.get(entry.dateKey).push(entry);
+      }
+
+      // 2. Sort date categories newest-first
+      const sortedDateKeys = Array.from(groupsByDate.keys()).sort((a, b) => b.localeCompare(a));
+
+      // 3. Render each date category with its daily sum and nested session timestamps
+      const html = sortedDateKeys
+        .map((dateKey) => {
+          const dayEntries = groupsByDate
+            .get(dateKey)
+            .slice()
+            .sort((a, b) => b.timestamp - a.timestamp);
+
+          const dayTotalMs = dayEntries.reduce((sum, item) => sum + item.duration, 0);
+          const countLabel = dayEntries.length === 1 ? "1 log" : `${dayEntries.length} logs`;
+
+          const rowsHtml = dayEntries
+            .map((item) => {
+              const loggedAtStr = formatClockTime(item.timestamp);
+              const durStr = formatDetailedDuration(item.duration);
+              return `
+                <div class="log-entry-row">
+                  <div class="log-time-label">
+                    <span class="time-bullet"></span>
+                    <span>Logged at ${escapeHtml(loggedAtStr)}</span>
+                  </div>
+                  <div class="log-entry-right">
+                    <span class="log-duration-val">${escapeHtml(durStr)}</span>
+                    <button class="delete-log-btn" title="Delete entry" onclick="deleteLogEntry('${userKey}', '${escapeHtml(item.id)}')">&times;</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="date-group">
+              <div class="date-group-header">
+                <div class="date-group-title">
+                  <span>${escapeHtml(formatFriendlyDate(dateKey))}</span>
+                  <span class="session-count-badge">${countLabel}</span>
+                </div>
+                <span class="date-group-sum">${escapeHtml(formatCompactDuration(dayTotalMs))}</span>
+              </div>
+              <div class="date-entries">
+                ${rowsHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 8. 3-DAY MOVING AVERAGE LINE GRAPH (PREVIOUS 30 DAYS ONLY)
+    // =========================================================================
+    function compute30DayMovingAverageSeries() {
+      // Build 32 local calendar days (30 display days + 2 prior days so day 1 has a full 3-day window)
+      const totalDays = 32;
+      const dateKeys = [];
+      const baseDate = new Date();
+      baseDate.setHours(12, 0, 0, 0);
+
+      for (let offset = totalDays - 1; offset >= 0; offset--) {
+        const d = new Date(baseDate);
+        d.setDate(baseDate.getDate() - offset);
+        dateKeys.push(getLocalDateKey(d));
+      }
+
+      const dailyHours = {
+        abhi: Object.fromEntries(dateKeys.map((k) => [k, 0])),
+        pratishtha: Object.fromEntries(dateKeys.map((k) => [k, 0]))
+      };
+
+      ["abhi", "pratishtha"].forEach((userKey) => {
+        for (const entry of state.history[userKey]) {
+          if (Object.prototype.hasOwnProperty.call(dailyHours[userKey], entry.dateKey)) {
+            dailyHours[userKey][entry.dateKey] += entry.duration / 3600000;
+          }
+        }
+      });
+
+      // Compute 3-day moving average for the previous 30 days (indices 2..31)
+      const series = [];
+      for (let i = 2; i < totalDays; i++) {
+        const k0 = dateKeys[i];
+        const k1 = dateKeys[i - 1];
+        const k2 = dateKeys[i - 2];
+
+        const abhiRaw = dailyHours.abhi[k0];
+        const pratishthaRaw = dailyHours.pratishtha[k0];
+
+        const abhiMA3 = (dailyHours.abhi[k2] + dailyHours.abhi[k1] + abhiRaw) / 3;
+        const pratishthaMA3 = (dailyHours.pratishtha[k2] + dailyHours.pratishtha[k1] + pratishthaRaw) / 3;
+
+        series.push({
+          dateKey: k0,
+          label: formatShortAxisDate(k0),
+          abhiMA3,
+          pratishthaMA3,
+          abhiRaw,
+          pratishthaRaw
+        });
+      }
+
+      return series;
+    }
+
+    function updateAndDrawMovingAverageChart() {
+      chartSeriesCache = compute30DayMovingAverageSeries();
+      drawMovingAverageChart();
+    }
+
+    function drawMovingAverageChart() {
+      const canvas = document.getElementById("maChart");
+      const wrapper = document.getElementById("chartWrapper");
+      if (!canvas || !wrapper) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const width = wrapper.clientWidth;
+      const height = wrapper.clientHeight;
+      if (width === 0 || height === 0) return;
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const series = chartSeriesCache;
+      if (series.length === 0) return;
+
+      const padLeft = 40;
+      const padRight = 14;
+      const padTop = 18;
+      const padBottom = 26;
+      const plotW = Math.max(10, width - padLeft - padRight);
+      const plotH = Math.max(10, height - padTop - padBottom);
+
+      // Determine clean Y-axis scale
+      let maxHours = 0;
+      for (const pt of series) {
+        if (pt.abhiMA3 > maxHours) maxHours = pt.abhiMA3;
+        if (pt.pratishthaMA3 > maxHours) maxHours = pt.pratishthaMA3;
+      }
+      const yMax = maxHours <= 0 ? 2 : Math.max(1, Math.ceil(maxHours * 1.15 * 2) / 2);
+
+      const getX = (idx) => padLeft + (idx / (series.length - 1)) * plotW;
+      const getY = (val) => padTop + plotH - (val / yMax) * plotH;
+
+      // Draw horizontal gridlines & Y-axis labels
+      const ySteps = 4;
+      ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      for (let s = 0; s <= ySteps; s++) {
+        const val = (yMax / ySteps) * s;
+        const y = getY(val);
+
+        ctx.strokeStyle = s === 0 ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#808690";
+        const label = Number.isInteger(val) ? `${val}h` : `${val.toFixed(1)}h`;
+        ctx.fillText(label, padLeft - 7, y);
+      }
+
+      // Draw X-axis date ticks (every 6 days + final day)
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#808690";
+      const tickIndices = [0, 6, 12, 18, 24, 29];
+      for (const idx of tickIndices) {
+        if (!series[idx]) continue;
+        const x = getX(idx);
+        ctx.fillText(series[idx].label, x, padTop + plotH + 7);
+      }
+
+      // Helper to render each user's line + subtle gradient fill
+      const drawUserLine = (prop, strokeColor, fillTop, fillBottom) => {
+        ctx.save();
+        ctx.beginPath();
+        series.forEach((pt, idx) => {
+          const x = getX(idx);
+          const y = getY(pt[prop]);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 2.25;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+        grad.addColorStop(0, fillTop);
+        grad.addColorStop(1, fillBottom);
+
+        ctx.lineTo(getX(series.length - 1), padTop + plotH);
+        ctx.lineTo(getX(0), padTop + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+      };
+
+      drawUserLine("abhiMA3", "#ffdf59", "rgba(255, 223, 89, 0.14)", "rgba(255, 223, 89, 0.0)");
+      drawUserLine("pratishthaMA3", "#58a6ff", "rgba(88, 166, 255, 0.14)", "rgba(88, 166, 255, 0.0)");
+
+      // Draw active hover/touch crosshair & points
+      if (activeHoverIndex !== null && series[activeHoverIndex]) {
+        const pt = series[activeHoverIndex];
+        const x = getX(activeHoverIndex);
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, padTop);
+        ctx.lineTo(x, padTop + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        [
+          { val: pt.abhiMA3, color: "#ffdf59" },
+          { val: pt.pratishthaMA3, color: "#58a6ff" }
+        ].forEach((dot) => {
+          const y = getY(dot.val);
+          ctx.beginPath();
+          ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = dot.color;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "#141518";
+          ctx.stroke();
+        });
+      }
+    }
+
+    function handleChartPointer(clientX) {
+      const wrapper = document.getElementById("chartWrapper");
+      const tooltip = document.getElementById("chartTooltip");
+      if (!wrapper || !tooltip || chartSeriesCache.length === 0) return;
+
+      const rect = wrapper.getBoundingClientRect();
+      const padLeft = 40;
+      const padRight = 14;
+      const plotW = Math.max(10, rect.width - padLeft - padRight);
+      const relX = Math.min(Math.max(0, clientX - rect.left - padLeft), plotW);
+      const idx = Math.round((relX / plotW) * (chartSeriesCache.length - 1));
+
+      activeHoverIndex = idx;
+      drawMovingAverageChart();
+
+      const pt = chartSeriesCache[idx];
+      tooltip.innerHTML = `
+        <div style="font-weight:700;color:#f2f3f5;margin-bottom:2px;">${escapeHtml(pt.label)}</div>
+        <div style="color:#ffdf59;">Abhi 3d Avg: <b>${pt.abhiMA3.toFixed(2)}h</b> <span style="color:#949ba4;">(Day: ${pt.abhiRaw.toFixed(2)}h)</span></div>
+        <div style="color:#58a6ff;">Pratishtha 3d Avg: <b>${pt.pratishthaMA3.toFixed(2)}h</b> <span style="color:#949ba4;">(Day: ${pt.pratishthaRaw.toFixed(2)}h)</span></div>
+      `;
+
+      if (idx > chartSeriesCache.length * 0.6) {
+        tooltip.style.left = "auto";
+        tooltip.style.right = "12px";
+      } else {
+        tooltip.style.right = "auto";
+        tooltip.style.left = "48px";
+      }
+      tooltip.classList.add("visible");
+    }
+
+    function clearChartPointer() {
+      activeHoverIndex = null;
+      const tooltip = document.getElementById("chartTooltip");
+      if (tooltip) tooltip.classList.remove("visible");
+      drawMovingAverageChart();
+    }
+
+    const chartWrapperEl = document.getElementById("chartWrapper");
+    chartWrapperEl.addEventListener("mousemove", (e) => handleChartPointer(e.clientX));
+    chartWrapperEl.addEventListener("mouseleave", clearChartPointer);
+    chartWrapperEl.addEventListener("touchstart", (e) => {
+      if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+    }, { passive: true });
+    chartWrapperEl.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+    }, { passive: true });
+    chartWrapperEl.addEventListener("touchend", clearChartPointer);
+
+    window.addEventListener("resize", drawMovingAverageChart);
+
+    // =========================================================================
+    // 9. BOOT
+    // =========================================================================
+    setActiveUser(currentUser);
+    initServiceWorker();
+    updateAndDrawMovingAverageChart();
   </script>
 </body>
 </html>
