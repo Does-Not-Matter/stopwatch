@@ -223,7 +223,7 @@
       text-align: center;
     }
 
-    /* Smooth transition and tighter 5%-reduced bright-gold glow area when both timers run together */
+    /* Faint bright-gold ambient glow when both timers run simultaneously */
     .card.stopwatch-card {
       transition: border-color 0.6s ease, box-shadow 0.6s ease, background 0.6s ease;
     }
@@ -532,17 +532,14 @@
     }
 
     // Show native system notification via Service Worker when app is open in foreground
-    // Uses the exact same 'tag' and 'badge.png' so Android never creates a duplicate or square icon
     messaging.onMessage(async (payload) => {
       if (Notification.permission !== 'granted') return;
       const data = payload.data || {};
-      const notif = payload.notification || {};
-      const title = data.title || notif.title;
-      if (!title) return;
+      if (!data.title) return;
 
       const reg = swRegistration || await navigator.serviceWorker.ready;
       const options = {
-        body: data.body ?? notif.body ?? '',
+        body: data.body || '',
         badge: 'badge.png',
         icon: 'transparent.png',
         tag: data.eventId || 'stopwatch4two-alert',
@@ -552,12 +549,11 @@
         }
       };
 
-      const imageUrl = data.image || notif.image;
-      if (imageUrl) {
-        options.image = imageUrl;
+      if (data.image) {
+        options.image = data.image;
       }
 
-      reg.showNotification(title, options);
+      reg.showNotification(data.title, options);
     });
 
     // Only prompt inside the installed standalone PWA; silently keep token synced afterward
@@ -616,19 +612,11 @@
     }
 
     // =========================================================================
-    // 4. REALTIME STOPWATCH SYNC, OVERTAKE DETECTION & START COOLDOWNS
+    // 4. REALTIME STOPWATCH SYNC & START COOLDOWNS
     // =========================================================================
     const timers = {
       userA: { running: false, start: 0, accumulated: 0 },
       userB: { running: false, start: 0, accumulated: 0 }
-    };
-
-    // Wait for timers, leader, AND serverTimeOffset before checking overtakes
-    const initialSync = {
-      userA: false,
-      userB: false,
-      leader: false,
-      offset: false
     };
 
     const activeNotes = {
@@ -641,15 +629,12 @@
       userB: 0
     };
 
-    let currentLeader = null;
-
     const THIRTY_MINS_MS = 30 * 60 * 1000;
     let serverOffset = 0;
     let rafId = null;
 
     db.ref('.info/serverTimeOffset').on('value', snap => {
       serverOffset = snap.val() || 0;
-      initialSync.offset = true;
       updateNotesUI();
     });
 
@@ -673,70 +658,9 @@
       return `${h}:${m}:${s}`;
     }
 
-    // Sync leader state from Firebase (never overwrite it backwards on page load)
-    db.ref('leader').on('value', snap => {
-      currentLeader = snap.exists() ? snap.val() : 'none';
-      initialSync.leader = true;
-      checkOvertake(getServerNow());
-    });
-
-    // Evaluates whether a trailing watch has genuinely overtaken a stopped leading watch
-    function checkOvertake(now) {
-      if (!initialSync.userA || !initialSync.userB || !initialSync.leader || !initialSync.offset) return;
-
-      const secA = Math.floor(getCurrentTotal('userA', now) / 1000);
-      const secB = Math.floor(getCurrentTotal('userB', now) / 1000);
-
-      if (secA === secB) return; // Tied — neither has surpassed the other yet
-
-      const aheadUser = secA > secB ? 'userA' : 'userB';
-      const behindUser = secA > secB ? 'userB' : 'userA';
-      const secBehind = Math.min(secA, secB);
-
-      // Case 1: Nobody was leading before (e.g., starting from 00:00:00).
-      // Record the initial leader silently without sending an overtake notification.
-      if (currentLeader === 'none') {
-        db.ref('leader').transaction(val => {
-          if (val === null || val === 'none') return aheadUser;
-          return;
-        });
-        return;
-      }
-
-      // Case 2: Genuine overtake — only triggers when:
-      // 1. The user now ahead was previously behind (currentLeader === behindUser)
-      // 2. The overtaker's watch is actively running (timers[aheadUser].running)
-      // 3. The previous leader's watch is currently turned OFF (!timers[behindUser].running)
-      // 4. The previous leader actually had > 0 seconds on their watch (secBehind > 0)
-      if (
-        currentLeader === behindUser &&
-        timers[aheadUser].running &&
-        !timers[behindUser].running &&
-        secBehind > 0
-      ) {
-        db.ref('leader').transaction(val => {
-          if (val === behindUser) return aheadUser;
-          return; // Abort if another device already claimed this overtake
-        }, (error, committed) => {
-          if (committed && WORKER_URL && !WORKER_URL.includes('YOUR_SUBDOMAIN')) {
-            fetch(WORKER_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                type: 'overtake',
-                senderUser: aheadUser,
-                recipientUser: behindUser // Notify the previous leader who now has less time
-              })
-            }).catch(err => console.error('Overtake push trigger failed:', err));
-          }
-        });
-      }
-    }
-
     function renderLoop() {
       const now = getServerNow();
       let anyRunning = false;
-      let digitChanged = false;
 
       ['userA', 'userB'].forEach(user => {
         if (timers[user].running) anyRunning = true;
@@ -745,14 +669,8 @@
         const formatted = formatTime(total);
         if (el.innerText !== formatted) {
           el.innerText = formatted;
-          digitChanged = true;
         }
       });
-
-      // Check for an overtake whenever a displayed second ticks over
-      if (digitChanged) {
-        checkOvertake(now);
-      }
 
       if (anyRunning) {
         rafId = requestAnimationFrame(renderLoop);
@@ -767,9 +685,8 @@
         timers[user].running = val.running;
         timers[user].start = val.start;
         timers[user].accumulated = val.accumulated;
-        initialSync[user] = true;
 
-        // Illuminate both stopwatch cards faintly when both timers are active simultaneously
+        // Illuminate both stopwatch cards faintly when both timers run simultaneously
         const bothRunning = timers.userA.running && timers.userB.running;
         document.getElementById('main-container').classList.toggle('both-running', bothRunning);
 
@@ -784,8 +701,6 @@
           dot.setAttribute('title', 'Status: Off');
           document.getElementById(`time-${user}`).innerText = formatTime(val.accumulated);
         }
-
-        checkOvertake(getServerNow());
       });
 
       db.ref(`notes/${user}`).on('value', snap => {
@@ -976,7 +891,7 @@
         accumulated: acc
       });
 
-      // Trigger "they'd kill to see you fall" push alert only if:
+      // Trigger start push alert only if:
       // 1. 30 minutes have passed since the last start alert
       // 2. The recipient's stopwatch is NOT already running
       const recipientUser = user === 'userA' ? 'userB' : 'userA';
@@ -1008,18 +923,8 @@
       });
     }
 
-    // Silently updates the leader baseline when a user resets or logs their timer to 0,
-    // preventing a false overtake notification while allowing future overtakes to work.
-    function syncLeaderAfterZeroing(resetUser) {
-      const otherUser = resetUser === 'userA' ? 'userB' : 'userA';
-      const otherSec = Math.floor(getCurrentTotal(otherUser) / 1000);
-      const nextLeader = otherSec > 0 ? otherUser : 'none';
-      db.ref('leader').set(nextLeader);
-    }
-
     function reset(user) {
       db.ref(`timers/${user}`).set({ running: false, start: 0, accumulated: 0 });
-      syncLeaderAfterZeroing(user);
     }
 
     function save(user, name) {
@@ -1038,7 +943,6 @@
         start: 0,
         accumulated: 0
       });
-      syncLeaderAfterZeroing(user);
     }
   </script>
 </body>
